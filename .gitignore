@@ -1,0 +1,19 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Large datasets, runtime checkpoints & transient outputs (auto-downloaded via CLI)
+runs/
+data/
+weights/
+reports/cli_demo_enhanced.png
+*.log
+.DS_Store
+Thumbs.db

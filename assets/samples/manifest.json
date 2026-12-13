@@ -1,0 +1,42 @@
+[
+  {
+    "id": "lolv1_1",
+    "title": "LOL-v1 #1 \u00b7 Real Indoor Bookshelf",
+    "subtitle": "Official CVPR benchmark real camera low-light capture.",
+    "input_file": "lolv1_1_low.png",
+    "reference_file": "lolv1_1_gt.png",
+    "width": 600,
+    "height": 400,
+    "dataset": "LOL-v1 eval15 (Real Camera)"
+  },
+  {
+    "id": "lolv1_22",
+    "title": "LOL-v1 #2 \u00b7 Real Living Room",
+    "subtitle": "Severe underexposure with natural shadow recovery test.",
+    "input_file": "lolv1_22_low.png",
+    "reference_file": "lolv1_22_gt.png",
+    "width": 600,
+    "height": 400,
+    "dataset": "LOL-v1 eval15 (Real Camera)"
+  },
+  {
+    "id": "lolv1_111",
+    "title": "LOL-v1 #3 \u00b7 Real Arcade / Hallway",
+    "subtitle": "Mixed artificial lighting & specular highlight preservation.",
+    "input_file": "lolv1_111_low.png",
+    "reference_file": "lolv1_111_gt.png",
+    "width": 600,
+    "height": 400,
+    "dataset": "LOL-v1 eval15 (Real Camera)"
+  },
+  {
+    "id": "lolv1_748",
+    "title": "LOL-v1 #4 \u00b7 Real Stadium / Exterior",
+    "subtitle": "Wide dynamic range & color fidelity benchmark scene.",
+    "input_file": "lolv1_748_low.png",
+    "reference_file": "lolv1_748_gt.png",
+    "width": 600,
+    "height": 400,
+    "dataset": "LOL-v1 eval15 (Real Camera)"
+  }
+]

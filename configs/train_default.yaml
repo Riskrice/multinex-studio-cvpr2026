@@ -1,0 +1,27 @@
+# Reproducible Training Configuration for Multinex / Multinex-Nano
+seed: 100
+variant: multinex_nano
+model_config: configs/multinex_nano_0.7k.yaml
+
+data:
+  train_low: data/train/low
+  train_high: data/train/high
+  val_low: data/val/low
+  val_high: data/val/high
+  patch_size: 128
+  batch_size: 4
+  num_workers: 0
+  augment: true
+  mixup_prob: 0.3
+  mixup_beta: 1.2
+
+training:
+  epochs: 12
+  lr: 2.0e-3
+  min_lr: 1.0e-6
+  grad_clip: 1.0
+  loss:
+    w_mse: 1.0
+    w_msssim: 0.2
+    w_perc: 0.0
+  output_dir: runs/multinex_nano_demo

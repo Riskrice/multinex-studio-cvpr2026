@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multinex Studio · CVPR 2026 Multi-Prior Retinex</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- macOS Sequoia Translucent Navigation Bar -->
+  <header class="topbar" role="banner">
+    <div id="topProgress" class="top-progress" aria-hidden="true"></div>
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+            <path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" />
+            <circle cx="16.2" cy="8.5" r="1.6" fill="currentColor" opacity="0.55" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-title">Multinex Studio</span>
+          <span class="brand-badge">CVPR 2026</span>
+        </div>
+      </div>
+
+      <!-- Apple Segmented Control -->
+      <nav class="segmented" role="tablist" aria-label="Workspace views">
+        <div class="segmented-thumb" id="segmentedThumb" aria-hidden="true"></div>
+        <button class="segmented-btn is-active" role="tab" aria-selected="true" data-tab="studio" data-i18n="tab_studio">Studio</button>
+        <button class="segmented-btn" role="tab" aria-selected="false" data-tab="priors" data-i18n="tab_priors">Priors &amp; Retinex</button>
+        <button class="segmented-btn" role="tab" aria-selected="false" data-tab="baselines" data-i18n="tab_baselines">Baselines</button>
+        <button class="segmented-btn" role="tab" aria-selected="false" data-tab="benchmarks" data-i18n="tab_benchmarks">Benchmarks</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <a
+          class="pill-link"
+          href="https://arxiv.org/abs/2604.10359"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Read arXiv:2604.10359"
+        >arXiv:2604.10359</a>
+        <button id="langToggle" class="lang-btn" type="button" title="Switch language / تغيير اللغة" aria-label="Switch language">
+          عربي
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" title="Toggle Darkroom Appearance" aria-label="Toggle Darkroom Appearance">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+          </svg>
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ==================== TAB 1: STUDIO ==================== -->
+    <section class="view is-active" id="view-studio" role="tabpanel">
+      <div class="studio-grid">
+        <!-- Primary Stage: Apple Photos-style Canvas -->
+        <div class="stage-column">
+          <div class="canvas-card" id="dropZone">
+            <div class="canvas-toolbar">
+              <div class="canvas-status">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="canvasMeta">Loading scene…</span>
+              </div>
+              <div class="canvas-toolbar-right">
+                <div class="zoom-group" role="group" aria-label="Zoom level" dir="ltr">
+                  <button class="zoom-btn is-active" data-zoom="1" type="button" data-i18n="zoom_fit">Fit</button>
+                  <button class="zoom-btn" data-zoom="1.75" type="button">175%</button>
+                  <button class="zoom-btn" data-zoom="2.5" type="button">250%</button>
+                </div>
+                <button id="peekBtn" class="ghost-btn" type="button" title="Hold Spacebar to view original" data-i18n="btn_hold_original">
+                  Hold Original
+                </button>
+                <label class="ghost-btn file-trigger">
+                  <input type="file" id="fileInput" accept="image/*" hidden />
+                  <span data-i18n="btn_open_photo">Open Photo</span>
+                </label>
+                <button id="downloadBtn" class="primary-btn" type="button" disabled data-i18n="btn_export_png">
+                  Export PNG
+                </button>
+              </div>
+            </div>
+
+            <!-- Hardware-Accelerated Clip-Path Split Comparison Viewport -->
+            <div class="compare-stage" id="compareStage" dir="ltr" tabindex="0" aria-label="Before and after image comparison slider">
+              <div class="stage-zoom-layer" id="stageZoomLayer">
+                <canvas id="canvasEnhanced" class="stage-img" aria-label="Enhanced by Multinex"></canvas>
+                <img id="imgInput" class="stage-img stage-img-top" alt="Low-light input" draggable="false" />
+              </div>
+
+              <div class="stage-label stage-label-left" id="originalLabel" data-i18n="label_original">Original</div>
+              <div class="stage-label stage-label-right" id="enhancedLabel">Multinex</div>
+
+              <div class="compare-divider" id="compareDivider" aria-hidden="true">
+                <div class="compare-handle">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l-6-6 6-6M15 6l6 6-6 6" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Subtle Loading Veil -->
+              <div class="loading-veil" id="loadingVeil" hidden>
+                <div class="apple-spinner" aria-hidden="true"></div>
+                <span data-i18n="loading_retinex">Running Multi-Prior Retinex…</span>
+              </div>
+
+              <!-- Drop Overlay -->
+              <div class="drop-veil" id="dropVeil" hidden>
+                <div class="drop-box">
+                  <span class="drop-title" data-i18n="drop_title">Drop low-light photo to enhance</span>
+                  <span class="drop-sub" data-i18n="drop_sub">PNG, JPEG, or WebP · processed locally</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sample Filmstrip -->
+            <div class="filmstrip" id="sampleStrip" aria-label="Sample low-light photographs"></div>
+          </div>
+        </div>
+
+        <!-- Right Inspector Sidebar (Apple Pro App Inspector) -->
+        <aside class="inspector-column" aria-label="Enhancement Inspector">
+          <!-- Model & Runtime Card -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title" data-i18n="panel_model">Model &amp; Runtime</h2>
+              <span class="mono-pill" id="paramBadge">—</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label label-with-tip" for="modelSelect">
+                <span data-i18n="label_checkpoint">Checkpoint</span>
+                <button class="info-trigger" type="button" data-tip="tip_checkpoint" aria-label="Info"></button>
+              </label>
+              <div class="select-wrap">
+                <select id="modelSelect" class="apple-select"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label label-with-tip">
+                <span data-i18n="label_engine">Execution Engine</span>
+                <button class="info-trigger" type="button" data-tip="tip_engine" aria-label="Info"></button>
+              </span>
+              <div class="mini-segmented" role="group" aria-label="Inference backend" dir="ltr">
+                <button class="mini-seg-btn is-active" data-backend="pytorch" type="button">PyTorch CPU</button>
+                <button class="mini-seg-btn" data-backend="onnx" type="button">ONNX Runtime</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label class="field-label label-with-tip" for="strengthSlider">
+                  <span data-i18n="label_strength">Retinex Strength</span>
+                  <span class="live-chip">60 FPS</span>
+                  <button class="info-trigger" type="button" data-tip="tip_strength" aria-label="Info"></button>
+                </label>
+                <span class="field-value tabular" id="strengthValue">100%</span>
+              </div>
+              <input
+                type="range"
+                id="strengthSlider"
+                class="apple-slider"
+                dir="ltr"
+                min="0"
+                max="1.5"
+                step="0.01"
+                value="1.0"
+              />
+            </div>
+
+            <div class="field toggle-field">
+              <div>
+                <span class="field-label label-with-tip" style="margin-bottom:0">
+                  <span data-i18n="label_tta">8× Self-Ensemble (TTA)</span>
+                  <button class="info-trigger" type="button" data-tip="tip_tta" aria-label="Info"></button>
+                </span>
+                <span class="toggle-sub" data-i18n="sub_tta">Dihedral flip/rotation fusion (+PSNR)</span>
+              </div>
+              <label class="apple-switch" dir="ltr">
+                <input type="checkbox" id="ttaToggle" />
+                <span class="apple-switch-track"></span>
+              </label>
+            </div>
+
+            <div class="runtime-strip">
+              <div class="runtime-cell">
+                <span class="cell-label" data-i18n="cell_latency">Latency</span>
+                <span class="cell-value tabular" id="metricLatency">—</span>
+              </div>
+              <div class="runtime-cell">
+                <span class="cell-label" data-i18n="cell_resolution">Resolution</span>
+                <span class="cell-value tabular" id="metricResolution">—</span>
+              </div>
+              <div class="runtime-cell">
+                <span class="cell-label" data-i18n="cell_mode">Mode</span>
+                <span class="cell-value" id="metricMode">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live RGB & Luma Histogram Card -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title label-with-tip">
+                <span data-i18n="panel_histogram">Luminance &amp; RGB Histogram</span>
+                <button class="info-trigger" type="button" data-tip="tip_histogram" aria-label="Info"></button>
+              </h2>
+              <span class="legend-inline">
+                <span class="dot-in"></span><span data-i18n="legend_before">Before</span>
+                <span class="dot-out"></span><span data-i18n="legend_after">After</span>
+              </span>
+            </div>
+            <canvas id="histogramCanvas" class="histogram-canvas" width="520" height="156"></canvas>
+          </div>
+
+          <!-- Quantitative Quality Metrics -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title label-with-tip">
+                <span data-i18n="panel_telemetry">Quality Telemetry</span>
+                <button class="info-trigger" type="button" data-tip="tip_telemetry" aria-label="Info"></button>
+              </h2>
+              <span class="subtle-tag" id="refTag">No-Reference</span>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-tile">
+                <span class="metric-k label-with-tip"><span data-i18n="m_gain">Luminance Gain</span><button class="info-trigger" type="button" data-tip="tip_gain" aria-label="Info"></button></span>
+                <span class="metric-v tabular" id="mGain">—</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-k label-with-tip"><span data-i18n="m_entropy">Entropy (bits)</span><button class="info-trigger" type="button" data-tip="tip_entropy" aria-label="Info"></button></span>
+                <span class="metric-v tabular" id="mEntropy">—</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-k label-with-tip"><span data-i18n="m_loe">LOE (↓ natural)</span><button class="info-trigger" type="button" data-tip="tip_loe" aria-label="Info"></button></span>
+                <span class="metric-v tabular" id="mLoe">—</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-k label-with-tip"><span data-i18n="m_color">Colorfulness</span><button class="info-trigger" type="button" data-tip="tip_color" aria-label="Info"></button></span>
+                <span class="metric-v tabular" id="mColor">—</span>
+              </div>
+              <div class="metric-tile" id="tilePsnr" hidden>
+                <span class="metric-k label-with-tip"><span data-i18n="m_psnr">PSNR (↑ dB)</span><button class="info-trigger" type="button" data-tip="tip_psnr" aria-label="Info"></button></span>
+                <span class="metric-v tabular accent" id="mPsnr">—</span>
+              </div>
+              <div class="metric-tile" id="tileSsim" hidden>
+                <span class="metric-k label-with-tip"><span data-i18n="m_ssim">SSIM (↑)</span><button class="info-trigger" type="button" data-tip="tip_ssim" aria-label="Info"></button></span>
+                <span class="metric-v tabular accent" id="mSsim">—</span>
+              </div>
+              <div class="metric-tile" id="tileDe" hidden>
+                <span class="metric-k label-with-tip"><span data-i18n="m_de">ΔE2000 (↓)</span><button class="info-trigger" type="button" data-tip="tip_de" aria-label="Info"></button></span>
+                <span class="metric-v tabular" id="mDe">—</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-k label-with-tip"><span data-i18n="m_niqe">NIQE (↓ natural)</span><button class="info-trigger" type="button" data-tip="tip_niqe" aria-label="Info"></button></span>
+                <span class="metric-v tabular" id="mNiqe">—</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-k label-with-tip"><span data-i18n="m_clipped">Clipped Highlights</span><button class="info-trigger" type="button" data-tip="tip_clipped" aria-label="Info"></button></span>
+                <span class="metric-v tabular" id="mClipped">—</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PRIORS & RETINEX ==================== -->
+    <section class="view" id="view-priors" role="tabpanel" hidden>
+      <div class="section-intro">
+        <div>
+          <h1 class="display-title" data-i18n="priors_title">Multi-Prior Retinex Decomposition</h1>
+          <p class="display-sub" data-i18n="priors_sub">
+            Live tensor inspection of the CVPR 2026 dual-branch pipeline: analytic illumination &amp; chrominance stacks,
+            7×7 prior-guided spatial attention masks, and multiplicative residual fusion
+            <code>Î = I + Ĉ ⊙ L̂</code>.
+          </p>
+        </div>
+        <div class="equation-pill" dir="ltr">
+          <span>Î = I<sub>in</sub> + Ĉ<sub>chroma</sub> ⊙ L̂<sub>luma</sub></span>
+        </div>
+      </div>
+
+      <div id="traceNotice" class="callout callout-action" hidden>
+        <div class="callout-copy">
+          <strong data-i18n="trace_notice_title">Intermediate tensor inspection requires PyTorch CPU (single-pass)</strong>
+          <span id="traceNoticeDetail" data-i18n="trace_notice_body">ONNX Runtime and 8× TTA return only the fused output for speed. Switch to PyTorch to reveal all 14 live maps.</span>
+        </div>
+        <button id="switchToPytorchBtn" class="primary-btn" type="button" data-i18n="btn_switch_pytorch">
+          Switch to PyTorch &amp; Inspect
+        </button>
+      </div>
+
+      <div id="traceContent">
+        <div class="trace-block">
+          <div class="trace-header">
+            <h2 class="label-with-tip"><span data-i18n="trace_h1">1 · Analytic Illumination Prior Stack (K<sub>L</sub> = 4)</span><button class="info-trigger" type="button" data-tip="tip_illum_stack" aria-label="Info"></button></h2>
+            <span class="trace-meta" data-i18n="trace_m1">Zero-parameter closed-form luminance representations</span>
+          </div>
+          <div class="map-grid map-grid-4" id="illumPriorsGrid"></div>
+        </div>
+
+        <div class="trace-block">
+          <div class="trace-header">
+            <h2 class="label-with-tip"><span data-i18n="trace_h2">2 · Analytic Chrominance Prior Stack (K<sub>C</sub> = 5)</span><button class="info-trigger" type="button" data-tip="tip_chroma_stack" aria-label="Info"></button></h2>
+            <span class="trace-meta" data-i18n="trace_m2">BT.601 YCbCr (Cb, Cr) · Illumination-invariant (r, g) · HSV Saturation (S)</span>
+          </div>
+          <div class="map-grid map-grid-5" id="chromaPriorsGrid"></div>
+        </div>
+
+        <div class="trace-block">
+          <div class="trace-header">
+            <h2 class="label-with-tip"><span data-i18n="trace_h3">3 · Prior-Guided Attention &amp; Retinex Residual Fusion</span><button class="info-trigger" type="button" data-tip="tip_retinex_fusion" aria-label="Info"></button></h2>
+            <span class="trace-meta" data-i18n="trace_m3">7×7 depthwise attention gates → L̂, Ĉ heads → Additive residual Δ = Ĉ ⊙ L̂</span>
+          </div>
+          <div class="map-grid map-grid-5" id="retinexGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BASELINES ==================== -->
+    <section class="view" id="view-baselines" role="tabpanel" hidden>
+      <div class="section-intro">
+        <div>
+          <h1 class="display-title" data-i18n="baselines_title">Classical Baselines Comparison</h1>
+          <p class="display-sub" data-i18n="baselines_sub">
+            Live side-by-side evaluation of Multinex (CVPR 2026) against canonical image processing algorithms
+            (LAB CLAHE, Multi-Scale Retinex MSRCR, LIME Guided Illumination, and Adaptive Gamma) on the active image.
+          </p>
+        </div>
+        <button id="runBaselinesBtn" class="primary-btn" type="button" data-i18n="btn_run_baselines">Run Live Comparison</button>
+      </div>
+
+      <div id="baselinesGrid" class="baselines-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 4: BENCHMARKS ==================== -->
+    <section class="view" id="view-benchmarks" role="tabpanel" hidden>
+      <div class="section-intro">
+        <div>
+          <h1 class="display-title" data-i18n="bench_title">Engineering Benchmarks &amp; Ablation</h1>
+          <p class="display-sub" data-i18n="bench_sub">
+            Reproducible evaluation across official LOL-v1 paired camera scenes, ONNX Runtime CPU acceleration &amp; parity,
+            and Google Colab NVIDIA Tesla T4 GPU trained ablations.
+          </p>
+        </div>
+      </div>
+
+      <div class="bench-stack" id="benchContent">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title" data-i18n="bench_comp_title">Comparative Image Quality Benchmark</h2>
+            <span class="subtle-tag" id="benchDatasetTag">Official LOL-v1 eval15</span>
+          </div>
+          <div class="table-wrap">
+            <table class="apple-table" id="compBenchTable">
+              <thead>
+                <tr>
+                  <th data-i18n="th_method">Method</th>
+                  <th class="num" data-i18n="th_params">Params</th>
+                  <th class="num">PSNR ↑</th>
+                  <th class="num">SSIM ↑</th>
+                  <th class="num">NIQE ↓</th>
+                  <th class="num">ΔE2000 ↓</th>
+                  <th class="num" data-i18n="th_entropy">Entropy ↑</th>
+                  <th class="num">LOE ↓</th>
+                  <th class="num" data-i18n="th_latency">CPU Latency</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title" data-i18n="bench_onnx_title">ONNX Runtime Acceleration &amp; Parity</h2>
+              <span class="subtle-tag">512×512 · CPUExecutionProvider</span>
+            </div>
+            <div id="onnxCards" class="onnx-cards"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title" data-i18n="bench_abl_title">Multi-Prior &amp; Attention Ablation</h2>
+              <span class="subtle-tag" data-i18n="bench_abl_sub">Parameter &amp; Latency Profile (256×256)</span>
+            </div>
+            <div class="table-wrap">
+              <table class="apple-table" id="ablationTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_config">Configuration</th>
+                    <th class="num">K<sub>L</sub>/K<sub>C</sub></th>
+                    <th class="num" data-i18n="th_params">Params</th>
+                    <th class="num">ms</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verified Google Colab Tesla T4 GPU Results -->
+        <div class="panel" id="colabGpuPanel" hidden>
+          <div class="panel-header">
+            <h2 class="panel-title" data-i18n="bench_colab_title">Google Colab · NVIDIA Tesla T4 GPU Evaluation &amp; Trained Ablation</h2>
+            <span class="mono-pill" id="colabGpuBadge">Tesla T4 · FP16 AMP</span>
+          </div>
+          <div class="two-col" style="margin-bottom: 16px;">
+            <div class="table-wrap">
+              <table class="apple-table" id="colabTable1">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_colab_t1">Official LOL-v1 eval15 (GPU)</th>
+                    <th class="num">PSNR ↑</th>
+                    <th class="num">SSIM ↑</th>
+                    <th class="num">ΔE2000 ↓</th>
+                    <th class="num">GPU ms</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table class="apple-table" id="colabAblationTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_colab_abl">Trained on our485 (30 Ep · FP16)</th>
+                    <th class="num">Ep 1</th>
+                    <th class="num">Best PSNR ↑</th>
+                    <th class="num">SSIM ↑</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <img
+            src="/api/reports/colab_ablation_curves.png"
+            alt="Google Colab Tesla T4 GPU Trained Ablation Convergence Curves"
+            style="width:100%; border-radius: 12px; border: 1px solid var(--hairline); display:block;"
+          />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span data-i18n="footer_left">Multinex Studio · Implementing Brateanu et al., CVPR 2026 (arXiv:2604.10359)</span>
+    <span data-i18n="footer_right">Tip: Drag the divider or hold <kbd>Space</kbd> to compare Original vs Enhanced</span>
+  </footer>
+
+  <!-- Smart Viewport-Aware Apple Info Popover -->
+  <div id="applePopover" class="apple-popover" role="tooltip" hidden>
+    <div class="popover-head">
+      <span class="popover-title" id="popoverTitle"></span>
+      <span class="popover-badge" id="popoverBadge" hidden></span>
+    </div>
+    <p class="popover-body" id="popoverBody"></p>
+    <p class="popover-hint" id="popoverHint" hidden></p>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

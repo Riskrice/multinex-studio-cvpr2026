@@ -1,0 +1,16 @@
+Multinex Studio — Research Implementation & Engineering Suite
+=============================================================
+
+This project implements and extends the research paper:
+
+  "Multinex: Lightweight Low-Light Image Enhancement via Multi-prior Retinex"
+  Alexandru Brateanu, Tingting Mu, Codruta O. Ancuti, and Cosmin Ancuti
+  IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026.
+  arXiv:2604.10359 | https://github.com/albrateanu/multinex
+
+Licensing Notice:
+The original Multinex architecture and official pretrained weights are
+Copyright (c) 2026 Alexandru Brateanu and are released for non-commercial
+research and educational use under PolyForm Noncommercial 1.0.0.
+Commercial use of the Multinex architecture or pretrained weights requires
+prior written permission from the original authors.

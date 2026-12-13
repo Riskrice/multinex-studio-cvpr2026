@@ -1,0 +1,83 @@
+{
+  "platform": "Google Colab Pro · NVIDIA Tesla T4 (15 GB VRAM)",
+  "pytorch": "2.14.1+cu130",
+  "dataset": "Official LOL-v1 (our485 train -> eval15 test)",
+  "table1_gpu_eval15": [
+    {
+      "model": "Multinex (45K) · LOL-v1",
+      "params": 44620,
+      "psnr": 23.18,
+      "ssim": 0.8409,
+      "delta_e2000": 7.99,
+      "gpu_ms": 314.88
+    },
+    {
+      "model": "Multinex (45K) · LOL-v1 + 8x TTA",
+      "params": 44620,
+      "psnr": 23.21,
+      "ssim": 0.8439,
+      "delta_e2000": 7.95,
+      "gpu_ms": 2613.3
+    },
+    {
+      "model": "Multinex-Nano (0.7K) · LOL-v1",
+      "params": 696,
+      "psnr": 19.42,
+      "ssim": 0.7392,
+      "delta_e2000": 11.93,
+      "gpu_ms": 6.1
+    },
+    {
+      "model": "Multinex-Nano (0.7K) · LOL-v1 + 8x TTA",
+      "params": 696,
+      "psnr": 19.43,
+      "ssim": 0.7412,
+      "delta_e2000": 11.93,
+      "gpu_ms": 83.5
+    }
+  ],
+  "trained_ablation_config": {
+    "precision": "FP16 AMP (Tensor Cores)",
+    "epochs": 30,
+    "patch_size": 128,
+    "batch_size": 16
+  },
+  "gpu_trained_ablation": [
+    {
+      "config": "Full Multinex (45K · Multi-Prior + Attn)",
+      "params": 44620,
+      "best_val_psnr": 19.41,
+      "best_val_ssim": 0.7695,
+      "epoch1_psnr": 13.99,
+      "train_seconds": 635.5,
+      "curve": [[1, 13.99, 0.4113], [5, 17.62, 0.7179], [10, 18.68, 0.7478], [15, 18.54, 0.7586], [20, 19.0, 0.7648], [25, 19.41, 0.7695], [30, 19.12, 0.7699]]
+    },
+    {
+      "config": "No Prior-Guided Attention (Multi-Prior)",
+      "params": 44620,
+      "best_val_psnr": 19.46,
+      "best_val_ssim": 0.7701,
+      "epoch1_psnr": 11.19,
+      "train_seconds": 620.7,
+      "curve": [[1, 11.19, 0.3876], [5, 16.5, 0.6641], [10, 18.87, 0.7387], [15, 19.41, 0.7625], [20, 19.19, 0.7668], [25, 19.43, 0.7694], [30, 19.46, 0.7701]]
+    },
+    {
+      "config": "Single-Prior Baseline (Rec.709 + S)",
+      "params": 43724,
+      "best_val_psnr": 18.86,
+      "best_val_ssim": 0.7554,
+      "epoch1_psnr": 12.81,
+      "train_seconds": 631.0,
+      "curve": [[1, 12.81, 0.3741], [5, 17.47, 0.6853], [10, 16.96, 0.6861], [15, 17.93, 0.7137], [20, 18.19, 0.7479], [25, 18.86, 0.7554], [30, 18.76, 0.7561]]
+    },
+    {
+      "config": "Multinex-Nano (0.7K Ultra-Micro)",
+      "params": 696,
+      "best_val_psnr": 13.33,
+      "best_val_ssim": 0.5654,
+      "epoch1_psnr": 7.41,
+      "train_seconds": 23.7,
+      "curve": [[1, 7.41, 0.1716], [5, 9.01, 0.2481], [10, 10.07, 0.3634], [15, 11.54, 0.4715], [20, 12.83, 0.5235], [25, 13.28, 0.556], [30, 13.33, 0.5654]]
+    }
+  ]
+}

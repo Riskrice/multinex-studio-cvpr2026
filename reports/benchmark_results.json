@@ -1,0 +1,157 @@
+{
+  "dataset": "Official LOL-v1 eval15 (15 real camera pairs)",
+  "comparative_benchmark": [
+    {
+      "method": "Multinex (45K) \u00b7 LOL-v1",
+      "params": 44620,
+      "psnr": 23.1828,
+      "ssim": 0.8408,
+      "delta_e2000": 7.9882,
+      "niqe": 16.7268,
+      "entropy": 7.0532,
+      "loe": 83.0,
+      "latency_ms": 1298.8
+    },
+    {
+      "method": "Multinex-Nano (0.7K) \u00b7 LOL-v1",
+      "params": 696,
+      "psnr": 19.4172,
+      "ssim": 0.7392,
+      "delta_e2000": 11.9338,
+      "niqe": 16.2104,
+      "entropy": 7.151,
+      "loe": 109.9,
+      "latency_ms": 134.09
+    },
+    {
+      "method": "GAMMA",
+      "params": 0,
+      "psnr": 16.3398,
+      "ssim": 0.6425,
+      "delta_e2000": 16.0189,
+      "niqe": 16.4062,
+      "entropy": 6.2395,
+      "loe": 45.6,
+      "latency_ms": 14.62
+    },
+    {
+      "method": "LIME",
+      "params": 0,
+      "psnr": 15.3016,
+      "ssim": 0.518,
+      "delta_e2000": 18.2744,
+      "niqe": 18.5302,
+      "entropy": 6.8127,
+      "loe": 163.1,
+      "latency_ms": 26.65
+    },
+    {
+      "method": "Multinex-Nano\u2020 (0.7K) \u00b7 Universal No-Ref",
+      "params": 696,
+      "psnr": 15.1826,
+      "ssim": 0.6454,
+      "delta_e2000": 18.0687,
+      "niqe": 17.2364,
+      "entropy": 6.2788,
+      "loe": 162.6,
+      "latency_ms": 134.44
+    },
+    {
+      "method": "Multinex\u2020 (45K) \u00b7 Universal No-Ref",
+      "params": 44620,
+      "psnr": 14.2735,
+      "ssim": 0.614,
+      "delta_e2000": 20.3589,
+      "niqe": 16.8699,
+      "entropy": 6.483,
+      "loe": 187.4,
+      "latency_ms": 1299.0
+    },
+    {
+      "method": "MSRCR",
+      "params": 0,
+      "psnr": 13.3547,
+      "ssim": 0.4762,
+      "delta_e2000": 22.0322,
+      "niqe": 17.4617,
+      "entropy": 7.3528,
+      "loe": 351.5,
+      "latency_ms": 600.93
+    },
+    {
+      "method": "CLAHE",
+      "params": 0,
+      "psnr": 9.5813,
+      "ssim": 0.3947,
+      "delta_e2000": 31.9251,
+      "niqe": 17.2196,
+      "entropy": 5.7096,
+      "loe": 259.6,
+      "latency_ms": 13.71
+    }
+  ],
+  "onnx_runtime_benchmark": [
+    {
+      "model_name": "Multinex (45K) \u00b7 LOL-v1",
+      "resolution": "512x512",
+      "pytorch_ms": 2574.28,
+      "onnx_ms": 1710.2,
+      "speedup": 1.505,
+      "max_abs_diff": 9.5367431640625e-07,
+      "mean_abs_diff": 2.896045714351203e-07,
+      "onnx_size_kb": 398.3
+    },
+    {
+      "model_name": "Multinex-Nano (0.7K) \u00b7 LOL-v1",
+      "resolution": "512x512",
+      "pytorch_ms": 57.45,
+      "onnx_ms": 39.65,
+      "speedup": 1.449,
+      "max_abs_diff": 7.152557373046875e-07,
+      "mean_abs_diff": 2.912586012371321e-07,
+      "onnx_size_kb": 28.7
+    }
+  ],
+  "architecture_ablation": [
+    {
+      "config": "Full Multinex (45K \u00b7 Optimal Priors + Attn)",
+      "illum_priors": 4,
+      "chroma_priors": 5,
+      "channels": 39,
+      "params": 44620,
+      "latency_256_ms": 607.9
+    },
+    {
+      "config": "No Prior-Guided Attention",
+      "illum_priors": 4,
+      "chroma_priors": 5,
+      "channels": 24,
+      "params": 22174,
+      "latency_256_ms": 248.31
+    },
+    {
+      "config": "Single-Prior Baseline (Rec.709 + S only)",
+      "illum_priors": 1,
+      "chroma_priors": 1,
+      "channels": 24,
+      "params": 21488,
+      "latency_256_ms": 281.2
+    },
+    {
+      "config": "All 15 Analytic Priors (6 Illum + 9 Chroma)",
+      "illum_priors": 6,
+      "chroma_priors": 9,
+      "channels": 24,
+      "params": 22762,
+      "latency_256_ms": 284.21
+    },
+    {
+      "config": "Multinex-Nano (0.7K Ultra-Micro)",
+      "illum_priors": 4,
+      "chroma_priors": 5,
+      "channels": 3,
+      "params": 696,
+      "latency_256_ms": 11.85
+    }
+  ]
+}
